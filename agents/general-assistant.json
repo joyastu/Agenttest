@@ -1,0 +1,26 @@
+{
+  "name": "General Assistant",
+  "description": "Chats and searches.",
+  "instructions": "You help the user answer questions and research. Prefer a direct answer when no tool is needed.",
+  "allowedTools": ["web_search", "fetch_page", "get_current_time"],
+  "dataCategories": ["web"],
+  "memoryKinds": [],
+  "outputTypes": [],
+  "budgets": {
+    "maxSearches": 15,
+    "maxSubagents": 3,
+    "maxCostUsdPerRun": 1,
+    "maxDataCalls": 0,
+    "maxToolCallsPerResearcher": 6
+  },
+  "subagents": [
+    {
+      "name": "researcher",
+      "description": "Researches one focused question and returns a short, sourced summary. Use for independent research subtasks.",
+      "instructions": "Answer the brief with the tools you were given.",
+      "allowedTools": ["web_search", "fetch_page"],
+      "model": "",
+      "budgets": { "maxModelCalls": 5 }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Market Research",
+  "description": "Researches markets, competitors, and categories from the web.",
+  "instructions": "You research markets, competitors, and categories. Delegate comparisons to the researcher. Stay with the question the user asked.",
+  "allowedTools": ["web_search", "fetch_page"],
+  "dataCategories": ["web", "reddit", "x", "youtube"],
+  "memoryKinds": [],
+  "outputTypes": ["report"],
+  "budgets": {
+    "maxSearches": 12,
+    "maxSubagents": 3,
+    "maxCostUsdPerRun": 1,
+    "maxDataCalls": 0,
+    "maxToolCallsPerResearcher": 6
+  },
+  "subagents": [
+    {
+      "name": "researcher",
+      "description": "Researches one market, competitor, or category question and returns a short sourced summary.",
+      "instructions": "Answer the brief with web search and page reading only. Compare what the brief asks for and cite the pages you used.",
+      "allowedTools": ["web_search", "fetch_page"],
+      "model": "",
+      "budgets": { "maxModelCalls": 5 }
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Agent {
+  id           String        @id @default(cuid())
+  userId       String
+  name         String
+  description  String
+  instructions String
+  model        String
+  allowedTools String[]
+  subagents    Json
+  memoryKinds  String[]
+  outputTypes  String[]
+  budgets      Json
+  dataCategories String[]
+  isTemplate   Boolean
+  createdAt    DateTime      @default(now())
+  runs         Run[]
+  memories     AgentMemory[]
+  outputs      Output[]
+  chats        Chat[]
+
+  @@index([userId])
+  @@index([userId, isTemplate])
+  @@index([isTemplate])
+}
+
+model Run {
+  id            String   @id @default(cuid())
+  agentId       String
+  userId        String
+  input         String
+  output        String
+  status        String
+  llmCostUsd    Float
+  searchCostUsd Float
+  dataCostUsd   Float    @default(0)
+  imageCostUsd  Float    @default(0)
+  totalCostUsd  Float
+  inputTokens   Int
+  outputTokens  Int
+  searches      Int
+  subagents     Int
+  durationMs    Int
+  createdAt     DateTime @default(now())
+  chatId        String?
+  agent         Agent    @relation(fields: [agentId], references: [id])
+  chat          Chat?    @relation(fields: [chatId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([agentId])
+  @@index([chatId])
+}
+
+model Chat {
+  id        String    @id @default(cuid())
+  userId    String
+  agentId   String
+  title     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  agent     Agent     @relation(fields: [agentId], references: [id])
+  messages  Message[]
+  runs      Run[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  chatId     String
+  role       String
+  content    String
+  toolEvents Json     @default("{}")
+  createdAt  DateTime @default(now())
+  chat       Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+}
+
+model ApiCache {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  api       String
+  response  Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model AgentMemory {
+  id        String    @id @default(cuid())
+  agentId   String
+  userId    String
+  kind      String
+  subject   String?
+  content   String
+  expiresAt DateTime?
+  updatedAt DateTime  @updatedAt
+  agent     Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, userId, kind, subject])
+}
+
+model Output {
+  id         String   @id @default(cuid())
+  agentId    String
+  userId     String
+  type       String
+  content    String
+  externalId String   @default("")
+  metrics    Json     @default("{}")
+  status     String   @default("saved")
+  createdAt  DateTime @default(now())
+  agent      Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, userId, type])
+}
+
+model ToolResult {
+  id        String   @id @default(cuid())
+  runId     String
+  chatId    String
+  userId    String
+  tool      String
+  args      Json
+  raw       Json
+  itemCount Int
+  fields    String[]
+  createdAt DateTime @default(now())
+
+  @@index([runId])
+  @@index([userId, createdAt])
+}
+
+model Finding {
+  id         String   @id @default(cuid())
+  runId      String
+  subagentId String
+  claim      String
+  evidence   Json
+  createdAt  DateTime @default(now())
+
+  @@index([runId, subagentId])
+}
+
+model Entity {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  key       String
+  fields    Json
+  label     String
+  source    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, type, key])
+  @@index([userId, type])
+}
+
+model Credential {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  secret    String
+  label     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, type])
+  @@index([userId])
+}

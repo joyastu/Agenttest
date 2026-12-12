@@ -1,0 +1,44 @@
+{
+  "name": "LinkedIn Growth Agent",
+  "description": "Learns a niche from live posts, then drafts two variants and publishes the one you approve.",
+  "instructionsFile": "linkedin-growth/instructions.md",
+  "allowedTools": [
+    "web_search",
+    "fetch_page",
+    "linkedin_get_profile",
+    "linkedin_list_my_organizations",
+    "linkedin_create_member_post",
+    "linkedin_create_organization_post",
+    "linkedin_delete_post",
+    "linkedin_upload_image"
+  ],
+  "dataCategories": ["linkedin", "reddit", "x", "youtube", "web"],
+  "memoryKinds": ["profile", "playbook", "insight"],
+  "outputTypes": ["linkedin_post"],
+  "budgets": {
+    "maxSearches": 6,
+    "maxSubagents": 2,
+    "maxCostUsdPerRun": 0.5,
+    "maxDataCalls": 12,
+    "maxToolCallsPerResearcher": 12
+  },
+  "subagents": [
+    {
+      "name": "researcher",
+      "description": "Researches one focused question with web search and the data tools it was given, then returns a short sourced summary.",
+      "instructionsFile": "linkedin-growth/researcher.md",
+      "allowedTools": [
+        "web_search",
+        "fetch_page",
+        "li_post_search",
+        "li_post",
+        "li_profile",
+        "li_profile_posts",
+        "li_company_posts",
+        "li_post_comments"
+      ],
+      "model": "",
+      "budgets": { "maxModelCalls": 5 }
+    }
+  ]
+}

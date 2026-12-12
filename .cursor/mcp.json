@@ -6,6 +6,9 @@
         "shadcn@latest",
         "mcp"
       ]
+    },
+    "kokonutui": {
+      "url": "https://kokonutui.com/mcp"
     }
   }
 }

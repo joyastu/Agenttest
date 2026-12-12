@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
     "langchain",
     "@langchain/core",
     "@langchain/openai",
+    "@langchain/langgraph",
+    "@langchain/langgraph-checkpoint",
+    "@langchain/langgraph-checkpoint-postgres",
+    "pg",
+    "@composio/core",
+    "@composio/langchain",
+    "@prisma/client",
+    "prisma",
   ],
 };
 
